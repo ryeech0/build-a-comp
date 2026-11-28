@@ -4,31 +4,31 @@
 
 {% block styles %}
 <style>
-    /* --- Section A: slots --- */
+    /* --- Composition slots --- */
     .slot-card {
-        width: 100px;
-        height: 100px;
+        width: 160px;
+        height: 160px;
         border: 2px dashed rgba(255,255,255,0.35);
-        border-radius: 12px;
+        border-radius: 14px;
         background: rgba(255,255,255,0.05);
         cursor: pointer;
         transition: border-color 0.2s, background 0.2s;
         position: relative;
     }
     .slot-card.filled { border-style: solid; border-color: #dc3545; background: rgba(220,53,69,0.15); }
-    .slot-icon { max-width: 72px; max-height: 72px; object-fit: contain; display: block; }
+    .slot-icon { max-width: 110px; max-height: 110px; object-fit: contain; display: block; }
     .slot-name-overlay {
-        position: absolute; bottom: 3px; left: 3px; right: 3px;
-        background: rgba(0,0,0,0.6); color: #fff; font-size: 0.65rem; font-weight: 700;
-        border-radius: 0 0 9px 9px; padding: 3px 4px; text-align: center;
+        position: absolute; bottom: 6px; left: 6px; right: 6px;
+        background: rgba(0,0,0,0.6); color: #fff; font-size: 0.8rem; font-weight: 700;
+        border-radius: 0 0 11px 11px; padding: 5px 6px; text-align: center;
         overflow: hidden; text-overflow: ellipsis; white-space: nowrap; z-index: 2;
     }
     .slot-remove {
-        position: absolute; top: 3px; right: 3px; width: 20px; height: 20px;
-        border-radius: 50%; font-size: 0.75rem; font-weight: 700; line-height: 1; z-index: 3; padding: 0;
+        position: absolute; top: 5px; right: 5px; width: 26px; height: 26px;
+        border-radius: 50%; font-size: 0.9rem; font-weight: 700; line-height: 1; z-index: 3; padding: 0;
     }
 
-    /* --- Section A: win rate below composition --- */
+    /* --- Win rate below composition --- */
     .comp-winrate {
         border: 1px solid rgba(255,255,255,0.15);
         border-radius: 12px;
@@ -55,52 +55,72 @@
         border-bottom: 2px solid currentColor;
     }
 
-    /* --- Section C: borderless stats table --- */
-    .stats-scroll { max-height: 360px; overflow-y: auto; }
-    .stats-table { --bs-table-bg: transparent; }
-    .stats-table th {
-        color: rgba(255,255,255,0.5);
-        font-weight: 600;
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        border-bottom: 1px solid rgba(255,255,255,0.15);
-        position: sticky;
-        top: 0;
-        background: #212529;
-        z-index: 1;
+    /* --- Page split (60 top / 40 bottom) --- */
+    .build-layout {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
     }
-    .stats-table td {
+    .build-top { flex-grow: 3; min-height: 0; overflow-y: auto; }
+    .build-bottom { flex-grow: 2; min-height: 0; overflow-y: auto; }
+
+    /* --- Suggestion cards (4 horizontal, one row) --- */
+    #suggestion-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+    }
+    .suggestion-card {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.75rem;
+        border: 1px solid rgba(255,255,255,0.2);
+        border-left-width: 4px;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.05);
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+        transition: background 0.15s;
+        min-height: 84px;
+    }
+    .suggestion-card:hover { background: rgba(255,255,255,0.12); }
+    .suggestion-card img { width: 56px; height: 56px; object-fit: contain; display: block; flex-shrink: 0; }
+    .suggestion-card .suggestion-name {
         color: #fff;
-        padding: 0.55rem 0.35rem;
-        border: none;
+        font-weight: 700;
+        font-size: 0.95rem;
+        text-align: left;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
-    .stats-table tbody tr:hover { background: rgba(255,255,255,0.05); }
-    .stats-agent-icon {
-        width: 36px;
-        height: 36px;
-        object-fit: contain;
-        display: block;
-    }
-    th[data-sort] { cursor: pointer; user-select: none; white-space: nowrap; }
-    th[data-sort]:hover { color: rgba(255,255,255,0.85); }
-    .sort-icon { font-size: 0.7rem; margin-left: 0.25rem; vertical-align: middle; opacity: 0.6; }
-    th[data-sort].sort-asc .sort-icon,
-    th[data-sort].sort-desc .sort-icon { opacity: 1; }
-    .stats-agent-name { color: #fff; }
+    .suggestion-card.class-duelist    { border-left-color: #dc3545; }
+    .suggestion-card.class-initiator  { border-left-color: #ffc107; }
+    .suggestion-card.class-controller { border-left-color: #198754; }
+    .suggestion-card.class-sentinel   { border-left-color: #0d6efd; }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4 py-4">
-    <div class="row g-4">
+<div class="container-fluid px-4 py-4 d-flex flex-column flex-grow-1 min-vh-0">
+    <div class="build-layout">
 
-        <!-- LEFT BLOCK: Sections A + B (composition building) -->
-        <div class="col-lg-6">
-
-            <!-- Section A: 5 slots + win rate below -->
+        <!-- TOP (60%): 5-slot composition builder -->
+        <div class="build-top">
             <section id="composition-section">
-                <h2 class="text-white fw-bold mb-3">Your Agent Composition</h2>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="text-white fw-bold mb-0">Your Agent Composition</h2>
+
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-light btn-sm" id="open-palette-btn"
+                                data-bs-toggle="modal" data-bs-target="#agentModal">
+                            Select Agent
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" id="clear-comp-btn">Clear Comp</button>
+                    </div>
+                </div>
 
                 <div class="slots-row d-flex flex-wrap gap-3 justify-content-center mb-3" id="slots-container">
                     {% for i in range(5) %}
@@ -119,78 +139,13 @@
                     <div class="fs-2 fw-bold" id="comp-winrate-value">--%</div>
                 </div>
             </section>
-
-            <!-- Section B: agent picker trigger (popup) -->
-            <section id="agents-section" class="mt-4">
-                <label class="form-label text-white fw-bold mb-3 d-block">Click to add agents</label>
-
-                <div class="text-center">
-                    <button type="button" class="btn btn-outline-light" id="open-palette-btn"
-                            data-bs-toggle="modal" data-bs-target="#agentModal">
-                        Select Agent
-                    </button>
-                </div>
-
-                <div class="text-center mt-4">
-                    <button class="btn btn-outline-secondary" id="clear-comp-btn">Clear Comp</button>
-                </div>
-            </section>
-
         </div>
 
-        <!-- RIGHT BLOCK: Section C (pickrates & winrates) -->
-        <div class="col-lg-6">
-            <section id="stats-section">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h3 class="text-white fw-bold mb-0">Agent Stats</h3>
-
-                    <div class="dropdown">
-                        <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button"
-                                id="mapFilterBtn" data-bs-toggle="dropdown" aria-expanded="false">
-                                Abyss
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end" id="mapFilterMenu" aria-labelledby="mapFilterBtn">
-                            <li><a class="dropdown-item active" href="#" data-map="Abyss">Abyss</a></li>
-                            <li><a class="dropdown-item" href="#" data-map="Bind">Bind</a></li>
-                            <li><a class="dropdown-item" href="#" data-map="Corrode">Corrode</a></li>
-                            <li><a class="dropdown-item" href="#" data-map="Haven">Haven</a></li>
-                            <li><a class="dropdown-item" href="#" data-map="Lotus">Lotus</a></li>
-                            <li><a class="dropdown-item" href="#" data-map="Summit">Summit</a></li>
-                            <li><a class="dropdown-item" href="#" data-map="Sunset">Sunset</a></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="stats-scroll">
-                    <table class="table table-borderless align-middle mb-0 stats-table" id="agent-stats-table">
-                        <thead>
-                            <tr>
-                                <th colspan="2" data-sort="name" scope="col">
-                                    Agent <i class="bi bi-arrow-down-up sort-icon"></i>
-                                </th>
-                                <th class="text-end" data-sort="pickrate" scope="col">
-                                    Pick Rate <i class="bi bi-arrow-down-up sort-icon"></i>
-                                </th>
-                                <th class="text-end" data-sort="winrate" scope="col">
-                                    Win Rate <i class="bi bi-arrow-down-up sort-icon"></i>
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for slug, info in agents_dict.items() %}
-                            <tr data-agent="{{ slug }}">
-                                <td>
-                                    <img src="/static/icons/{{ slug }}_icon.png" alt="{{ info.block_name }}"
-                                         title="{{ info.block_name }}" class="stats-agent-icon">
-                                </td>
-                                <td class="stats-agent-name">{{ info.block_name }}</td>
-                                <td class="text-end" data-stat="pickrate">--%</td>
-                                <td class="text-end" data-stat="winrate">--%</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+        <!-- BOTTOM (40%): agent suggestions -->
+        <div class="build-bottom mt-1 pt-3 border-top border-secondary">
+            <section id="suggestions-section">
+                <h3 class="text-white fw-bold mb-3">Suggestions</h3>
+                <div id="suggestion-grid"></div>
             </section>
         </div>
 
@@ -225,5 +180,4 @@
     window.agentsDict = {{ agents_dict | tojson }};
 </script>
 <script src="/static/js/build.js"></script>
-<script src="/static/js/socket.js"></script>
 {% endblock %}

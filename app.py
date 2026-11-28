@@ -22,6 +22,11 @@ def init_build():
     agents_dict = dpp.read_agents_data_from_json()
     return render_template("build.html", agents_dict=agents_dict)
 
+@app.route("/compare")
+def init_compare():
+    agents_dict = dpp.read_agents_data_from_json()
+    return render_template("compare.html", agents_dict=agents_dict)
+    
 
 # PAGE UPDATES ==========
 @socketio.on("agent_selected")
@@ -30,7 +35,6 @@ def update_comp_data():
 
 @socketio.on("map_selected")
 def update_stat_data(map: str):
-    # print(map)
     res_dict = {}
     agent_pickrates = dpp.get_all_agent_pickrates(map)
     agent_winrates = dpp.calculate_all_agents_winrates(map)
@@ -40,7 +44,6 @@ def update_stat_data(map: str):
             "pickrate": agent_pickrates[agent], 
             "winrate": agent_winrates[agent]
         }
-    # print(res_dict)
     socketio.emit("map_data_sent", res_dict)
 
 

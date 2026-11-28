@@ -140,15 +140,15 @@ def parse_map_tables(tables):
         agent_comps_df.to_json(json_filepath, orient="records", indent=4)
 
 # Scrape and process vlr tables into JSON files
-def process_tables_from_vlr():
+def process_tables_from_vlr(yr: int, tour_code: str):
     with open("resources/tour_code.json", "r+") as f:
         # Getting the url
         tour_codes = json.load(f)
-        na_oq_code = tour_codes["2026"]["NA_OQ"]
-        na_oq_link = BASELINK + str(na_oq_code) + "/"
+        vlr_code = tour_codes[str(yr)][tour_code]
+        vlr_link = BASELINK + str(vlr_code) + "/"
 
         # BS4 lesgo
-        turtle_soup = create_soup(na_oq_link)
+        turtle_soup = create_soup(vlr_link)
 
         # Get all tables
         vlr_tables = scrape_tables(turtle_soup)
@@ -160,4 +160,4 @@ def process_tables_from_vlr():
         
 # FOR TESTING PURPOSES
 if __name__ == "__main__":
-    process_tables_from_vlr()
+    process_tables_from_vlr(2026, "NA_OQ")

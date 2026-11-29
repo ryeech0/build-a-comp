@@ -87,6 +87,22 @@
     }
     .suggestion-card:hover { background: rgba(255,255,255,0.12); }
     .suggestion-card img { width: 56px; height: 56px; object-fit: contain; display: block; flex-shrink: 0; }
+    .suggestion-body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        min-width: 0;
+        flex: 1;
+    }
+    .suggestion-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+    .suggestion-badges .badge {
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
     .suggestion-card .suggestion-name {
         color: #fff;
         font-weight: 700;

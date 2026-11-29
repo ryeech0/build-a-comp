@@ -1,7 +1,6 @@
 # IMPORTS ==========
 from flask import *
 from flask_socketio import SocketIO
-import requests
 from services import dpp
 
 
@@ -35,15 +34,7 @@ def update_comp_data():
 
 @socketio.on("map_selected")
 def update_stat_data(map: str):
-    res_dict = {}
-    agent_pickrates = dpp.get_all_agent_pickrates(map)
-    agent_winrates = dpp.calculate_all_agents_winrates(map)
-    agents_list = dpp.get_agents_list()
-    for agent in agents_list:
-        res_dict[agent] = {
-            "pickrate": agent_pickrates[agent], 
-            "winrate": agent_winrates[agent]
-        }
+    res_dict = dpp.create_all_agents_pickrate_winrate_dict(map)
     socketio.emit("map_data_sent", res_dict)
 
 

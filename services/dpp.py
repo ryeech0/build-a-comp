@@ -12,6 +12,11 @@ def read_json_to_df(path: str) -> pd.DataFrame:
         data_df = pd.json_normalize(data, sep="_")
         return data_df
 
+def read_json_to_dict(path: str):
+    with open(path, "r+") as f:
+        data = json.load(f)
+        return data
+
 def read_agents_data_from_json():
     with open("resources/agents.json", "r+") as f:
         agents_dict = json.load(f)
@@ -37,6 +42,18 @@ def get_all_agent_pickrates(map: str):
         agent_pick_pct_dict[agent] = get_agent_pickrate(agent, map)
     
     return agent_pick_pct_dict
+
+def get_agent_block_name(agent):
+    data = read_agents_data_from_json()
+    return data[agent]["block_name"]
+
+def get_agent_class(agent):
+    data = read_agents_data_from_json()
+    return data[agent]["class"]
+
+def get_agent_archetypes(agent):
+    data = read_agents_data_from_json()
+    return data[agent]["archetype"]
 
 # Calculate winrate of an agent on a specific map
 def calculate_agent_winrate(agent: str, map: str):
@@ -77,6 +94,18 @@ def calculate_all_agents_winrates(map: str):
 def calculate_comp_compatibility_score(agents: list):
     pass
 
+def create_all_agents_pickrate_winrate_dict(map: str):
+    res_dict = {}
+    agent_pickrates = get_all_agent_pickrates(map)
+    agent_winrates = calculate_all_agents_winrates(map)
+    agents_list = get_agents_list()
+    for agent in agents_list:
+        res_dict[agent] = {
+            "pickrate": agent_pickrates[agent], 
+            "winrate": agent_winrates[agent]
+        }
+    return res_dict
+
 # Simple comp generation by statistics
 def generate_comp(df: pd.DataFrame, map: str):
     map_col = df[map]
@@ -85,8 +114,8 @@ def generate_comp(df: pd.DataFrame, map: str):
 
 
 def main():
-    # print(calculate_all_agents_winrates("sunset"))
     print(get_agent_pickrate("chamber", "summit"))
+
 
 if __name__ == "__main__":
     main()

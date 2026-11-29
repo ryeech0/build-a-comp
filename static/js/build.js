@@ -6,6 +6,16 @@ const CLASS_META = {
     controller: { label: "Controller", color: "text-success" },
     sentinel:   { label: "Sentinel",   color: "text-primary" }
 };
+const ARCH_BADGE = {
+    "Anchor":        "bg-primary",
+    "Smoke":         "bg-success",
+    "Space Maker":   "bg-danger",
+    "Second Entry":  "bg-warning text-dark",
+    "Flash":         "bg-info",
+    "Lurker":        "bg-secondary",
+    "Recon":         "bg-light text-dark",
+    "Op Crutch":     "bg-transparent border border-light text-light"
+};
 
 const $slots = $("#slots-container").children();
 const $palette = $("#agent-palette");
@@ -129,12 +139,22 @@ CLASS_ORDER.forEach(function (cls) {
                 draggable: false
             });
 
+            const $body = $("<div>", { class: "suggestion-body" });
             const $name = $("<div>", {
                 class: "suggestion-name",
                 text: info.block_name
             });
+            const $badges = $("<div>", { class: "suggestion-badges" });
 
-            $card.append($img, $name);
+            (info.archetype || []).forEach(function (arch) {
+                $badges.append($("<span>", {
+                    class: "badge " + (ARCH_BADGE[arch] || "bg-secondary"),
+                    text: arch
+                }));
+            });
+
+            $body.append($name, $badges);
+            $card.append($img, $body);
             $grid.append($card);
 
             $card.on("click", function () {

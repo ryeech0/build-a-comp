@@ -1,3 +1,5 @@
+const socket = io();
+
 const agentsDict = window.agentsDict || {};
 const CLASS_ORDER = ["duelist", "initiator", "controller", "sentinel"];
 const CLASS_META = {
@@ -41,12 +43,14 @@ function updateSlotUI(teamKey) {
             $overlay.removeClass("d-none").text(displayName(agent));
             $remove.removeClass("d-none");
             $slot.removeClass(SLOT_EMPTY_CLASSES).addClass(SLOT_FILLED_CLASSES);
+            $slot.attr("data-agent", agent);
         } else {
             $empty.removeClass("d-none");
             $icon.addClass("d-none");
             $overlay.addClass("d-none");
             $remove.addClass("d-none");
             $slot.removeClass(SLOT_FILLED_CLASSES).addClass(SLOT_EMPTY_CLASSES);
+            $slot.removeAttr("data-agent");
         }
     });
 }
@@ -153,18 +157,23 @@ $("#clear-team-b-btn").on("click", function () {
     showToast("Team B cleared.");
 });
 
-// --- Map filter dropdown label ---
+// --- Map filter dropdown (label + request data) ---
+function selectedMap() {
+    return String($("#mapFilterMenu .dropdown-item.active").data("map")).toLowerCase();
+}
+
 $("#mapFilterMenu .dropdown-item").on("click", function (e) {
     e.preventDefault();
     $("#mapFilterMenu .dropdown-item").removeClass("active");
     $(this).addClass("active");
     $("#mapFilterBtn").text($(this).data("map"));
+    socket.emit("map_selected", String($(this).data("map")).toLowerCase());
 });
 
 // --- Stats table sorting ---
 let sortState = { key: null, dir: null };
 
-window.applyStatsSort = function () {
+function applyStatsSort() {
     const key = sortState.key;
     const dir = sortState.dir;
 
@@ -200,7 +209,7 @@ window.applyStatsSort = function () {
     $.each(rows, function (_, row) {
         $("#agent-stats-table tbody").append(row);
     });
-};
+}
 
 $("#agent-stats-table th[data-sort]").on("click", function () {
     const key = $(this).data("sort");
@@ -210,7 +219,21 @@ $("#agent-stats-table th[data-sort]").on("click", function () {
         sortState.key = key;
         sortState.dir = "asc";
     }
-    window.applyStatsSort();
+    applyStatsSort();
+});
+
+function formatPct(value) {
+    return typeof value === "number" ? (value * 100).toFixed(2) + "%" : "--%";
+}
+
+// --- Socket events: receive map data and fill the stats table ---
+socket.on("map_data_sent", function (data) {
+    $("#agent-stats-table tbody tr").each(function () {
+        const stats = data[$(this).attr("data-agent")] || {};
+        $(this).find("td[data-stat='pickrate']").text(formatPct(stats.pickrate));
+        $(this).find("td[data-stat='winrate']").text(formatPct(stats.winrate));
+    });
+    applyStatsSort();
 });
 
 function showToast(msg) {
@@ -221,3 +244,4 @@ function showToast(msg) {
 
 updateSlotUI("a");
 updateSlotUI("b");
+socket.emit("map_selected", selectedMap());

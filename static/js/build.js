@@ -1,3 +1,5 @@
+const socket = io();
+
 const agentsDict = window.agentsDict || {};
 const CLASS_ORDER = ["duelist", "initiator", "controller", "sentinel"];
 const CLASS_META = {
@@ -46,12 +48,14 @@ function updateSlotUI() {
             $overlay.removeClass("d-none").text(displayName(agent));
             $remove.removeClass("d-none");
             $slot.removeClass(SLOT_EMPTY_CLASSES).addClass(SLOT_FILLED_CLASSES);
+            $slot.attr("data-agent", agent);
         } else {
             $empty.removeClass("d-none");
             $icon.addClass("d-none");
             $overlay.addClass("d-none");
             $remove.addClass("d-none");
             $slot.removeClass(SLOT_FILLED_CLASSES).addClass(SLOT_EMPTY_CLASSES);
+            $slot.removeAttr("data-agent");
         }
     });
 }
@@ -74,11 +78,15 @@ function addAgent(agent) {
     comp[idx] = agent;
     updateSlotUI();
     agentModal().hide();
+    socket.emit("agent_selected", agent);
 }
 
 function removeAgent(idx) {
+    const agent = comp[idx];
+    if (!agent) return;
     comp[idx] = null;
     updateSlotUI();
+    socket.emit("agent_removed", agent);
 }
 
 CLASS_ORDER.forEach(function (cls) {
@@ -184,6 +192,9 @@ CLASS_ORDER.forEach(function (cls) {
 })();
 
 $("#clear-comp-btn").on("click", function () {
+    comp.forEach(function (agent) {
+        if (agent) socket.emit("agent_removed", agent);
+    });
     comp.fill(null);
     updateSlotUI();
     showToast("Comp cleared.");
@@ -212,5 +223,10 @@ function showToast(msg) {
     const bsToast = new bootstrap.Toast("#toast", { delay: 2500 });
     bsToast.show();
 }
+
+// --- Socket events ---
+socket.on("agent_suggestions_sent", function (data) {
+    // TODO: render suggestions from server data
+});
 
 updateSlotUI();

@@ -2,181 +2,181 @@
     "jett": {
         "block_name": "JETT",
         "class": "duelist",
-        "archetype": "",
+        "archetype": ["Space Maker", "Op Crutch"],
         "utilities": ""
     },
     "phoenix": {
         "block_name": "PHOENIX",
         "class": "duelist",
-        "archetype": "",
+        "archetype": ["Second Entry", "Flash"],
         "utilities": ""
     },
     "neon": {
         "block_name": "NEON",
         "class": "duelist",
-        "archetype": "",
+        "archetype": ["Space Maker", "Second Entry"],
         "utilities": ""
     },
     "raze": {
         "block_name": "RAZE",
         "class": "duelist",
-        "archetype": "",
+        "archetype": ["Space Maker", "Second Entry"],
         "utilities": ""
     },
     "yoru": {
         "block_name": "YORU",
         "class": "duelist",
-        "archetype": "",
+        "archetype": ["Space Maker", "Second Entry", "Flash", "Op Crutch"],
         "utilities": ""
     },
     "waylay": {
         "block_name": "WAYLAY",
         "class": "duelist",
-        "archetype": "",
+        "archetype": ["Space Maker"],
         "utilities": ""
     },
     "reyna": {
         "block_name": "REYNA",
         "class": "duelist",
-        "archetype": "",
+        "archetype": ["Second Entry", "Flash"],
         "utilities": ""
     },
     "iso": {
         "block_name": "ISO",
         "class": "duelist",
-        "archetype": "",
+        "archetype": ["Second Entry"],
         "utilities": ""
     },
     "hush": {
         "block_name": "HUSH",
         "class": "duelist",
-        "archetype": "",
+        "archetype": ["Space Maker", "Second Entry", "Flash"],
         "utilities": ""
     },
     "sova": {
         "block_name": "SOVA",
         "class": "initiator",
-        "archetype": "",
+        "archetype": ["Recon"],
         "utilities": ""
     },
     "fade": {
         "block_name": "FADE",
         "class": "initiator",
-        "archetype": "",
+        "archetype": ["Recon"],
         "utilities": ""
     },
     "gekko": {
         "block_name": "GEKKO",
         "class": "initiator",
-        "archetype": "",
+        "archetype": ["Recon", "Flash"],
         "utilities": ""
     },
     "kayo": {
         "block_name": "KAY/O",
         "class": "initiator",
-        "archetype": "",
+        "archetype": ["Flash"],
         "utilities": ""
     },
     "breach": {
         "block_name": "BREACH",
         "class": "initiator",
-        "archetype": "",
+        "archetype": ["Flash"],
         "utilities": ""
     },
     "skye": {
         "block_name": "SKYE",
         "class": "initiator",
-        "archetype": "",
+        "archetype": ["Recon", "Flash"],
         "utilities": ""
     },
     "tejo": {
         "block_name": "TEJO",
         "class": "initiator",
-        "archetype": "",
+        "archetype": ["Recon"],
         "utilities": ""
     },
     "astra": {
         "block_name": "ASTRA",
         "class": "controller",
-        "archetype": "",
+        "archetype": ["Smoke", "Anchor", "Lurker"],
         "utilities": ""
     },
     "brimstone": {
         "block_name": "BRIMSTONE",
         "class": "controller",
-        "archetype": "",
+        "archetype": ["Smoke"],
         "utilities": ""
     },
     "clove": {
         "block_name": "CLOVE",
         "class": "controller",
-        "archetype": "",
+        "archetype": ["Smoke", "Second Entry"],
         "utilities": ""
     },
     "harbor": {
         "block_name": "HARBOR",
         "class": "controller",
-        "archetype": "",
+        "archetype": ["Smoke"],
         "utilities": ""
     },
     "miks": {
         "block_name": "MIKS",
         "class": "controller",
-        "archetype": "",
+        "archetype": ["Smoke"],
         "utilities": ""
     },
     "omen": {
         "block_name": "OMEN",
         "class": "controller",
-        "archetype": "",
+        "archetype": ["Smoke", "Lurker"],
         "utilities": ""
     },
     "viper": {
         "block_name": "VIPER",
         "class": "controller",
-        "archetype": "",
+        "archetype": ["Smoke", "Lurker", "Anchor"],
         "utilities": ""
     },
     "chamber": {
         "block_name": "CHAMBER",
         "class": "sentinel",
-        "archetype": "",
+        "archetype": ["Op Crutch", "Anchor", "Lurker"],
         "utilities": ""
     },
     "cypher": {
         "block_name": "CYPHER",
         "class": "sentinel",
-        "archetype": "",
+        "archetype": ["Anchor", "Lurker"],
         "utilities": ""
     },
     "deadlock": {
         "block_name": "DEADLOCK",
         "class": "sentinel",
-        "archetype": "",
+        "archetype": ["Anchor"],
         "utilities": ""
     },
     "killjoy": {
         "block_name": "KILLJOY",
         "class": "sentinel",
-        "archetype": "",
+        "archetype": ["Anchor", "Lurker"],
         "utilities": ""
     },
     "sage": {
         "block_name": "SAGE",
         "class": "sentinel",
-        "archetype": "",
+        "archetype": ["Anchor", "Second Entry"],
         "utilities": ""
     },
     "veto": {
         "block_name": "VETO",
         "class": "sentinel",
-        "archetype": "",
+        "archetype": ["Anchor", "Lurker"],
         "utilities": ""
     },
     "vyse": {
         "block_name": "VYSE",
         "class": "sentinel",
-        "archetype": "",
+        "archetype": ["Anchor", "Lurker"],
         "utilities": ""
     }
 }

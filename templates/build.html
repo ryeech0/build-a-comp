@@ -2,129 +2,12 @@
 
 {% block title %}Build-a-Comp | Team Builder{% endblock %}
 
-{% block styles %}
-<style>
-    /* --- Composition slots --- */
-    .slot-card {
-        width: 160px;
-        height: 160px;
-        border: 2px dashed rgba(255,255,255,0.35);
-        border-radius: 14px;
-        background: rgba(255,255,255,0.05);
-        cursor: pointer;
-        transition: border-color 0.2s, background 0.2s;
-        position: relative;
-    }
-    .slot-card.filled { border-style: solid; border-color: #dc3545; background: rgba(220,53,69,0.15); }
-    .slot-icon { max-width: 110px; max-height: 110px; object-fit: contain; display: block; }
-    .slot-name-overlay {
-        position: absolute; bottom: 6px; left: 6px; right: 6px;
-        background: rgba(0,0,0,0.6); color: #fff; font-size: 0.8rem; font-weight: 700;
-        border-radius: 0 0 11px 11px; padding: 5px 6px; text-align: center;
-        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; z-index: 2;
-    }
-    .slot-remove {
-        position: absolute; top: 5px; right: 5px; width: 26px; height: 26px;
-        border-radius: 50%; font-size: 0.9rem; font-weight: 700; line-height: 1; z-index: 3; padding: 0;
-    }
-
-    /* --- Win rate below composition --- */
-    .comp-winrate {
-        border: 1px solid rgba(255,255,255,0.15);
-        border-radius: 12px;
-        background: rgba(255,255,255,0.05);
-        padding: 0.75rem 1rem;
-    }
-
-    /* --- Modal palette --- */
-    .palette-card img { width: 72px; height: 72px; object-fit: contain; display: block; }
-    #agent-palette {
-        display: grid;
-        grid-template-columns: repeat(6, 110px);
-        gap: 1rem;
-        justify-content: center;
-    }
-    .class-header {
-        grid-column: 1 / -1;
-        font-weight: 700;
-        font-size: 1rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        text-align: left;
-        padding-top: 0.75rem;
-        border-bottom: 2px solid currentColor;
-    }
-
-    /* --- Page split (60 top / 40 bottom) --- */
-    .build-layout {
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-        min-height: 0;
-    }
-    .build-top { flex-grow: 3; min-height: 0; overflow-y: auto; }
-    .build-bottom { flex-grow: 2; min-height: 0; overflow-y: auto; }
-
-    /* --- Suggestion cards (4 horizontal, one row) --- */
-    #suggestion-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 1rem;
-    }
-    .suggestion-card {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 0.75rem;
-        border: 1px solid rgba(255,255,255,0.2);
-        border-left-width: 4px;
-        border-radius: 12px;
-        background: rgba(255,255,255,0.05);
-        padding: 0.75rem 1rem;
-        cursor: pointer;
-        transition: background 0.15s;
-        min-height: 84px;
-    }
-    .suggestion-card:hover { background: rgba(255,255,255,0.12); }
-    .suggestion-card img { width: 56px; height: 56px; object-fit: contain; display: block; flex-shrink: 0; }
-    .suggestion-body {
-        display: flex;
-        flex-direction: column;
-        gap: 0.3rem;
-        min-width: 0;
-        flex: 1;
-    }
-    .suggestion-badges {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.25rem;
-    }
-    .suggestion-badges .badge {
-        font-size: 0.7rem;
-        font-weight: 600;
-    }
-    .suggestion-card .suggestion-name {
-        color: #fff;
-        font-weight: 700;
-        font-size: 0.95rem;
-        text-align: left;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-    .suggestion-card.class-duelist    { border-left-color: #dc3545; }
-    .suggestion-card.class-initiator  { border-left-color: #ffc107; }
-    .suggestion-card.class-controller { border-left-color: #198754; }
-    .suggestion-card.class-sentinel   { border-left-color: #0d6efd; }
-</style>
-{% endblock %}
-
 {% block content %}
-<div class="container-fluid px-4 py-4 d-flex flex-column flex-grow-1 min-vh-0">
-    <div class="build-layout">
+<div class="container-fluid px-4 py-4 d-flex flex-column flex-grow-1 overflow-hidden">
+    <div class="d-flex flex-column flex-grow-1 overflow-hidden">
 
-        <!-- TOP (60%): 5-slot composition builder -->
-        <div class="build-top">
+        <!-- TOP: 5-slot composition builder (sized to content) -->
+        <div class="flex-shrink-0">
             <section id="composition-section">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h2 class="text-white fw-bold mb-0">Your Agent Composition</h2>
@@ -134,34 +17,43 @@
                                 data-bs-toggle="modal" data-bs-target="#agentModal">
                             Select Agent
                         </button>
-                        <button class="btn btn-outline-secondary btn-sm" id="clear-comp-btn">Clear Comp</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="clear-comp-btn">Clear Comp</button>
                     </div>
                 </div>
 
-                <div class="slots-row d-flex flex-wrap gap-3 justify-content-center mb-3" id="slots-container">
-                    {% for i in range(5) %}
-                    <div class="slot-card d-flex align-items-center justify-content-center" data-slot="{{ i }}">
-                        <span class="slot-empty text-body-secondary small">Empty</span>
-                        <img class="slot-icon d-none" src="" alt="" draggable="false">
-                        <div class="slot-name-overlay d-none"></div>
-                        <button type="button" class="slot-remove btn btn-outline-danger btn-sm rounded-circle d-none" aria-label="Remove agent">&times;</button>
+                <div class="row justify-content-center mb-3">
+                    <div class="col-md-8 col-xl-6">
+                        <div class="row row-cols-5 g-3" id="slots-container" data-bs-theme="dark">
+                            {% for i in range(5) %}
+                            <div class="col">
+                                <div class="slot-card ratio ratio-1x1 border border-2 border-secondary rounded-4 bg-white bg-opacity-10"
+                                     data-slot="{{ i }}" role="button">
+                                    <div class="d-flex align-items-center justify-content-center">
+                                        <span class="slot-empty text-body-secondary small">Empty</span>
+                                        <img class="slot-icon w-75 h-75 object-fit-contain d-none" src="" alt="" draggable="false">
+                                        <div class="slot-name-overlay position-absolute bottom-0 start-0 end-0 m-1 px-2 py-1 bg-black bg-opacity-50 text-white small fw-bold text-center text-truncate rounded-bottom-3 z-2 d-none"></div>
+                                        <button type="button" class="slot-remove btn-close position-absolute top-0 end-0 m-2 z-3 d-none" aria-label="Remove agent"></button>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
                     </div>
-                    {% endfor %}
                 </div>
 
                 <!-- Win rate percentage below the composition -->
-                <div class="comp-winrate text-center" id="comp-winrate">
+                <div class="border border-secondary rounded-3 bg-white bg-opacity-10 px-3 py-2 text-center" id="comp-winrate">
                     <div class="text-white-50 small text-uppercase mb-1">Composition Win Rate</div>
                     <div class="fs-2 fw-bold" id="comp-winrate-value">--%</div>
                 </div>
             </section>
         </div>
 
-        <!-- BOTTOM (40%): agent suggestions -->
-        <div class="build-bottom mt-1 pt-3 border-top border-secondary">
+        <!-- BOTTOM: agent suggestions (fills remaining height, scrolls) -->
+        <div class="flex-grow-1 overflow-y-auto mt-1 pt-3 border-top border-secondary">
             <section id="suggestions-section">
                 <h3 class="text-white fw-bold mb-3">Suggestions</h3>
-                <div id="suggestion-grid"></div>
+                <div class="row row-cols-4 g-3" id="suggestion-grid"></div>
             </section>
         </div>
 
@@ -170,20 +62,20 @@
     <!-- Agent selection popup -->
     <div class="modal fade" id="agentModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-            <div class="modal-content bg-dark text-white border-secondary">
+            <div class="modal-content bg-dark text-white border-secondary" data-bs-theme="dark">
                 <div class="modal-header border-secondary">
                     <h5 class="modal-title">Select an Agent</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div id="agent-palette"></div>
+                    <div class="row row-cols-6 g-3 justify-content-center" id="agent-palette"></div>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Toast -->
-    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+    <div class="toast-container position-fixed top-0 end-0 p-3">
         <div id="toast" class="toast bg-dark text-white border border-secondary" role="alert" aria-live="assertive" aria-atomic="true">
             <div class="toast-body"></div>
         </div>

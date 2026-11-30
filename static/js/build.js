@@ -1,11 +1,13 @@
 const agentsDict = window.agentsDict || {};
 const CLASS_ORDER = ["duelist", "initiator", "controller", "sentinel"];
 const CLASS_META = {
-    duelist:    { label: "Duelist",    color: "text-danger" },
-    initiator:  { label: "Initiator",  color: "text-warning" },
-    controller: { label: "Controller", color: "text-success" },
-    sentinel:   { label: "Sentinel",   color: "text-primary" }
+    duelist:    { label: "Duelist",    color: "text-danger",  border: "border-danger" },
+    initiator:  { label: "Initiator",  color: "text-warning", border: "border-warning" },
+    controller: { label: "Controller", color: "text-success", border: "border-success" },
+    sentinel:   { label: "Sentinel",   color: "text-primary", border: "border-primary" }
 };
+const SLOT_EMPTY_CLASSES = "border-secondary bg-white bg-opacity-10";
+const SLOT_FILLED_CLASSES = "border-danger bg-danger bg-opacity-25";
 const ARCH_BADGE = {
     "Anchor":        "bg-primary",
     "Smoke":         "bg-success",
@@ -17,7 +19,7 @@ const ARCH_BADGE = {
     "Op Crutch":     "bg-transparent border border-light text-light"
 };
 
-const $slots = $("#slots-container").children();
+const $slots = $("#slots-container .slot-card");
 const $palette = $("#agent-palette");
 const comp = new Array(5).fill(null);
 
@@ -43,13 +45,13 @@ function updateSlotUI() {
             $icon.removeClass("d-none").attr("src", "/static/icons/" + agent + "_icon.png").attr("alt", displayName(agent));
             $overlay.removeClass("d-none").text(displayName(agent));
             $remove.removeClass("d-none");
-            $slot.addClass("filled");
+            $slot.removeClass(SLOT_EMPTY_CLASSES).addClass(SLOT_FILLED_CLASSES);
         } else {
             $empty.removeClass("d-none");
             $icon.addClass("d-none");
             $overlay.addClass("d-none");
             $remove.addClass("d-none");
-            $slot.removeClass("filled");
+            $slot.removeClass(SLOT_FILLED_CLASSES).addClass(SLOT_EMPTY_CLASSES);
         }
     });
 }
@@ -82,7 +84,7 @@ function removeAgent(idx) {
 CLASS_ORDER.forEach(function (cls) {
     const meta = CLASS_META[cls];
     $palette.append($("<div>", {
-        class: "class-header " + meta.color,
+        class: "col-12 fw-bold text-uppercase text-start pt-3 border-bottom border-2 " + meta.color + " " + meta.border,
         text: meta.label
     }));
 
@@ -92,12 +94,16 @@ CLASS_ORDER.forEach(function (cls) {
         .forEach(function (slug) {
             const blockName = displayName(slug);
 
+            const $col = $("<div>", { class: "col" });
+
             const $card = $("<div>", {
-                class: "palette-card d-flex flex-column align-items-center gap-1 border border-white/20 bg-white/5 rounded-3 p-2 cursor-pointer",
+                class: "palette-card d-flex flex-column align-items-center gap-1 rounded-3 p-2",
                 "data-agent": slug
             });
 
+            const $iconBox = $("<div>", { class: "ratio ratio-1x1 w-75" });
             const $img = $("<img>", {
+                class: "object-fit-contain",
                 src: "/static/icons/" + slug + "_icon.png",
                 alt: blockName,
                 draggable: false
@@ -108,8 +114,10 @@ CLASS_ORDER.forEach(function (cls) {
                 text: blockName
             });
 
-            $card.append($img, $name);
-            $palette.append($card);
+            $iconBox.append($img);
+            $card.append($iconBox, $name);
+            $col.append($card);
+            $palette.append($col);
 
             $card.on("click", function () {
                 addAgent(slug);
@@ -127,24 +135,33 @@ CLASS_ORDER.forEach(function (cls) {
         .slice(0, 4)
         .forEach(function (slug) {
             const info = agentsDict[slug];
-            const $card = $("<div>", {
-                class: "suggestion-card class-" + info.class,
+            const meta = CLASS_META[info.class] || { border: "border-secondary" };
+
+            const $col = $("<div>", { class: "col" });
+
+            const $card = $("<button>", {
+                type: "button",
+                class: "suggestion-card btn btn-dark w-100 h-100 text-start border-2 " + meta.border + " rounded-3 px-3 py-2",
                 "data-agent": slug,
                 title: "Add " + info.block_name + " to composition"
             });
 
+            const $row = $("<div>", { class: "row g-2 align-items-center flex-nowrap" });
+
+            const $imgCol = $("<div>", { class: "col-3" });
             const $img = $("<img>", {
+                class: "img-fluid object-fit-contain",
                 src: "/static/icons/" + slug + "_icon.png",
                 alt: info.block_name,
                 draggable: false
             });
 
-            const $body = $("<div>", { class: "suggestion-body" });
+            const $body = $("<div>", { class: "col-9 d-flex flex-column gap-1 overflow-hidden" });
             const $name = $("<div>", {
-                class: "suggestion-name",
+                class: "text-white fw-bold text-truncate",
                 text: info.block_name
             });
-            const $badges = $("<div>", { class: "suggestion-badges" });
+            const $badges = $("<div>", { class: "d-flex flex-wrap gap-1" });
 
             (info.archetype || []).forEach(function (arch) {
                 $badges.append($("<span>", {
@@ -154,8 +171,11 @@ CLASS_ORDER.forEach(function (cls) {
             });
 
             $body.append($name, $badges);
-            $card.append($img, $body);
-            $grid.append($card);
+            $imgCol.append($img);
+            $row.append($imgCol, $body);
+            $card.append($row);
+            $col.append($card);
+            $grid.append($col);
 
             $card.on("click", function () {
                 addAgent(slug);

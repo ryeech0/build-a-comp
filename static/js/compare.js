@@ -232,6 +232,7 @@ socket.on("map_data_sent", function (data) {
         const stats = data[$(this).attr("data-agent")] || {};
         $(this).find("td[data-stat='pickrate']").text(formatPct(stats.pickrate));
         $(this).find("td[data-stat='winrate']").text(formatPct(stats.winrate));
+        $(this).find("td[data-stat='nmwr']").text(formatPct(stats.nmwr));
     });
     applyStatsSort();
 });

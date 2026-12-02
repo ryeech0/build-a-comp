@@ -95,6 +95,10 @@
                                         class="text-end text-white-50 small fw-semibold text-uppercase text-nowrap user-select-none border-bottom border-secondary">
                                         Win Rate <i class="bi bi-arrow-down-up sort-icon ms-1 small opacity-50"></i>
                                     </th>
+                                    <th data-sort="winrate" scope="col" role="button"
+                                        class="text-end text-white-50 small fw-semibold text-uppercase text-nowrap user-select-none border-bottom border-secondary">
+                                        Non-Mirror Win Rate <i class="bi bi-arrow-down-up sort-icon ms-1 small opacity-50"></i>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -108,6 +112,7 @@
                                     <td class="stats-agent-name">{{ info.block_name }}</td>
                                     <td class="text-end" data-stat="pickrate">--%</td>
                                     <td class="text-end" data-stat="winrate">--%</td>
+                                    <td class="text-end" data-stat="nmwr">--%</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -148,5 +153,4 @@
     window.agentsDict = {{ agents_dict | tojson }};
 </script>
 <script src="/static/js/compare.js"></script>
-<script src="/static/js/socket.js"></script>
 {% endblock %}

@@ -77,6 +77,7 @@ function addAgent(agent) {
     }
     comp[idx] = agent;
     updateSlotUI();
+    renderSuggestions(currentSuggestions);
     agentModal().hide();
     socket.emit("agent_selected", agent);
 }
@@ -84,8 +85,10 @@ function addAgent(agent) {
 function removeAgent(idx) {
     const agent = comp[idx];
     if (!agent) return;
-    comp[idx] = null;
+    comp.splice(idx, 1); // remove and shift remaining agents left
+    comp.push(null);     // keep comp at 5 slots
     updateSlotUI();
+    renderSuggestions(currentSuggestions);
     socket.emit("agent_removed", agent);
 }
 
@@ -133,63 +136,115 @@ CLASS_ORDER.forEach(function (cls) {
         });
 });
 
-// --- Suggestion cards (placeholder: all agents A-Z, click adds to comp) ---
-(function renderSuggestions() {
-    const $grid = $("#suggestion-grid");
-    if (!$grid.length) return;
+// --- Suggestion cards ---
+const $suggestionGrid = $("#suggestion-grid");
 
-    Object.keys(agentsDict)
-        .sort(function (a, b) { return displayName(a).localeCompare(displayName(b)); })
-        .slice(0, 4)
-        .forEach(function (slug) {
-            const info = agentsDict[slug];
-            const meta = CLASS_META[info.class] || { border: "border-secondary" };
+// Default suggestions before any agent is picked: first 4 agents A-Z
+const defaultSuggestions = {};
+Object.keys(agentsDict)
+    .sort(function (a, b) { return displayName(a).localeCompare(displayName(b)); })
+    .slice(0, 4)
+    .forEach(function (slug) { defaultSuggestions[slug] = agentsDict[slug]; });
 
-            const $col = $("<div>", { class: "col" });
+let currentSuggestions = defaultSuggestions;
 
-            const $card = $("<button>", {
-                type: "button",
-                class: "suggestion-card btn btn-dark w-100 h-100 text-start border-2 " + meta.border + " rounded-3 px-3 py-2",
-                "data-agent": slug,
-                title: "Add " + info.block_name + " to composition"
-            });
+// Normalize a suggestion payload value into { block_name, class, archetype }.
+// Accepts an archetype array (current server shape) or an object; falls back to agentsDict.
+function resolveSuggestion(slug, data) {
+    const base = agentsDict[slug] || {};
+    if (Array.isArray(data)) {
+        return { block_name: base.block_name || slug, class: base.class, archetype: data };
+    }
+    data = data || {};
+    return {
+        block_name: data.block_name || base.block_name || slug,
+        class: data.class || base.class,
+        archetype: data.archetype || base.archetype || []
+    };
+}
 
-            const $row = $("<div>", { class: "row g-2 align-items-center flex-nowrap" });
+function buildSuggestionCard(slug, data) {
+    const info = resolveSuggestion(slug, data);
+    const meta = CLASS_META[info.class] || { border: "border-secondary" };
 
-            const $imgCol = $("<div>", { class: "col-3" });
-            const $img = $("<img>", {
-                class: "img-fluid object-fit-contain",
-                src: "/static/icons/" + slug + "_icon.png",
-                alt: info.block_name,
-                draggable: false
-            });
+    const $col = $("<div>", { class: "col" });
 
-            const $body = $("<div>", { class: "col-9 d-flex flex-column gap-1 overflow-hidden" });
-            const $name = $("<div>", {
-                class: "text-white fw-bold text-truncate",
-                text: info.block_name
-            });
-            const $badges = $("<div>", { class: "d-flex flex-wrap gap-1" });
+    const $card = $("<button>", {
+        type: "button",
+        class: "suggestion-card btn btn-dark w-100 h-100 text-start border-2 " + meta.border + " rounded-3 px-3 py-2",
+        "data-agent": slug,
+        title: "Add " + info.block_name + " to composition"
+    });
 
-            (info.archetype || []).forEach(function (arch) {
-                $badges.append($("<span>", {
-                    class: "badge " + (ARCH_BADGE[arch] || "bg-secondary"),
-                    text: arch
-                }));
-            });
+    const $row = $("<div>", { class: "row g-2 align-items-center flex-nowrap" });
 
-            $body.append($name, $badges);
-            $imgCol.append($img);
-            $row.append($imgCol, $body);
-            $card.append($row);
-            $col.append($card);
-            $grid.append($col);
+    const $imgCol = $("<div>", { class: "col-3" });
+    const $img = $("<img>", {
+        class: "img-fluid object-fit-contain",
+        src: "/static/icons/" + slug + "_icon.png",
+        alt: info.block_name,
+        draggable: false
+    });
 
-            $card.on("click", function () {
-                addAgent(slug);
-            });
-        });
-})();
+    const $body = $("<div>", { class: "col-9 d-flex flex-column gap-1 overflow-hidden" });
+    const $name = $("<div>", {
+        class: "text-white fw-bold text-truncate",
+        text: info.block_name
+    });
+    const $badges = $("<div>", { class: "d-flex flex-wrap gap-1" });
+
+    (info.archetype || []).forEach(function (arch) {
+        $badges.append($("<span>", {
+            class: "badge " + (ARCH_BADGE[arch] || "bg-secondary"),
+            text: arch
+        }));
+    });
+
+    $body.append($name, $badges);
+    $imgCol.append($img);
+    $row.append($imgCol, $body);
+    $card.append($row);
+    $col.append($card);
+
+    $card.on("click", function () {
+        addAgent(slug);
+    });
+
+    return $col;
+}
+
+// Render suggestions in server order, skipping unknown agents and agents already in the comp
+function renderSuggestions(dict) {
+    if (!$suggestionGrid.length) return;
+    $suggestionGrid.empty();
+
+    let rendered = 0;
+    Object.keys(dict || {}).forEach(function (slug) {
+        if (!agentsDict[slug] || comp.includes(slug)) return;
+        $suggestionGrid.append(buildSuggestionCard(slug, dict[slug]));
+        rendered++;
+    });
+
+    if (rendered === 0) {
+        $suggestionGrid.append($("<div>", {
+            class: "col-12 text-white-50 small",
+            text: "No suggestions available."
+        }));
+    }
+}
+
+// --- Map selection dropdown ---
+function selectedMap() {
+    return String($("#buildMapMenu .dropdown-item.active").data("map")).toLowerCase();
+}
+
+$("#buildMapMenu .dropdown-item").on("click", function (e) {
+    e.preventDefault();
+    $("#buildMapMenu .dropdown-item").removeClass("active");
+    $(this).addClass("active");
+    $("#buildMapBtn").text($(this).data("map"));
+    socket.emit("build_map_selected", selectedMap());
+});
 
 $("#clear-comp-btn").on("click", function () {
     comp.forEach(function (agent) {
@@ -197,6 +252,8 @@ $("#clear-comp-btn").on("click", function () {
     });
     comp.fill(null);
     updateSlotUI();
+    currentSuggestions = defaultSuggestions;
+    renderSuggestions(currentSuggestions);
     showToast("Comp cleared.");
 });
 
@@ -225,8 +282,11 @@ function showToast(msg) {
 }
 
 // --- Socket events ---
-socket.on("agent_suggestions_sent", function (data) {
-    // TODO: render suggestions from server data
+socket.on("agents_suggestions_sent", function (data) {
+    currentSuggestions = data || {};
+    renderSuggestions(currentSuggestions);
 });
 
 updateSlotUI();
+socket.emit("build_map_selected", selectedMap());
+

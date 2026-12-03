@@ -128,7 +128,7 @@
     "omen": {
         "block_name": "OMEN",
         "class": "controller",
-        "archetype": ["Smoke", "Lurker"],
+        "archetype": ["Smoke", "Lurker", "Second Entry"],
         "utilities": ""
     },
     "viper": {

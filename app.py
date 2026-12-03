@@ -1,14 +1,17 @@
 # IMPORTS ==========
 from flask import *
-from flask_socketio import SocketIO
+from flask_socketio import SocketIO, emit
+from dotenv import load_dotenv
+import os
 from services import dpp
 
 
 # CONFIGS ==========
+load_dotenv()
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 app.config['TEMPLATES_AUTO_RELOAD'] = True
-app.secret_key = "bac_test_1130"
+app.secret_key = os.getenv("FLASK_KEY", "temp")
 socketio = SocketIO(app, max_http_buffer_size=10485760)
 
 
@@ -23,6 +26,7 @@ def init_build():
     # add line to get first round of suggestions and pass to build.html
     session.clear()
     session["agents_selected"] = []
+    session["map"] = "abyss"
     return render_template("build.html", agents_dict=agents_dict)
 
 @app.route("/compare")
@@ -37,6 +41,8 @@ def add_agent_to_comp(agent: str):
     print(agent)
     if agent not in session["agents_selected"]:
         session["agents_selected"].append(agent)
+        agent_suggestions = dpp.get_suggestions(session["agents_selected"], session["map"])
+        emit("agents_suggestions_sent", agent_suggestions)
     print(session["agents_selected"])
 
 @socketio.on("agent_removed")
@@ -46,7 +52,14 @@ def remove_agent_from_comp(agent: str):
         session["agents_selected"].remove(agent)
     print(session["agents_selected"])
 
-@socketio.on("map_selected")
+@socketio.on("build_map_selected")
+def update_build_map(map_name: str):
+    session["map"] = str(map_name).lower()
+    print(session["map"])
+    agent_suggestions = dpp.get_suggestions(session["agents_selected"], session["map"])
+    socketio.emit("agents_suggestions_sent", agent_suggestions)
+
+@socketio.on("compare_map_selected")
 def update_stat_data(map: str):
     res_dict = dpp.create_all_agents_pickrate_winrate_dict(map)
     socketio.emit("map_data_sent", res_dict)

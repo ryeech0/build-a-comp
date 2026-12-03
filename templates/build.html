@@ -13,6 +13,21 @@
                     <h2 class="text-white fw-bold mb-0">Your Agent Composition</h2>
 
                     <div class="d-flex gap-2">
+                        <div class="dropdown" data-bs-theme="dark">
+                            <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button"
+                                    id="buildMapBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                                Abyss
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" id="buildMapMenu" aria-labelledby="buildMapBtn">
+                                <li><a class="dropdown-item active" href="#" data-map="Abyss">Abyss</a></li>
+                                <li><a class="dropdown-item" href="#" data-map="Bind">Bind</a></li>
+                                <li><a class="dropdown-item" href="#" data-map="Corrode">Corrode</a></li>
+                                <li><a class="dropdown-item" href="#" data-map="Haven">Haven</a></li>
+                                <li><a class="dropdown-item" href="#" data-map="Lotus">Lotus</a></li>
+                                <li><a class="dropdown-item" href="#" data-map="Summit">Summit</a></li>
+                                <li><a class="dropdown-item" href="#" data-map="Sunset">Sunset</a></li>
+                            </ul>
+                        </div>
                         <button type="button" class="btn btn-outline-light btn-sm" id="open-palette-btn"
                                 data-bs-toggle="modal" data-bs-target="#agentModal">
                             Select Agent
@@ -50,10 +65,10 @@
         </div>
 
         <!-- BOTTOM: agent suggestions (fills remaining height, scrolls) -->
-        <div class="flex-grow-1 overflow-y-auto mt-1 pt-3 border-top border-secondary">
+        <div class="flex-grow-1 overflow-hidden mt-1 pt-3 border-top border-secondary">
             <section id="suggestions-section">
                 <h3 class="text-white fw-bold mb-3">Suggestions</h3>
-                <div class="row row-cols-4 g-3" id="suggestion-grid"></div>
+                <div class="row row-cols-4 g-3" id="suggestion-grid" aria-live="polite"></div>
             </section>
         </div>
 

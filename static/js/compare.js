@@ -167,7 +167,7 @@ $("#mapFilterMenu .dropdown-item").on("click", function (e) {
     $("#mapFilterMenu .dropdown-item").removeClass("active");
     $(this).addClass("active");
     $("#mapFilterBtn").text($(this).data("map"));
-    socket.emit("map_selected", String($(this).data("map")).toLowerCase());
+    socket.emit("compare_map_selected", String($(this).data("map")).toLowerCase());
 });
 
 // --- Stats table sorting ---
@@ -245,4 +245,4 @@ function showToast(msg) {
 
 updateSlotUI("a");
 updateSlotUI("b");
-socket.emit("map_selected", selectedMap());
+socket.emit("compare_map_selected", selectedMap());

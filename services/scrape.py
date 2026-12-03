@@ -2,6 +2,7 @@
 from bs4 import BeautifulSoup
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
+from pathlib import Path
 import requests
 import json
 import pandas as pd
@@ -10,6 +11,7 @@ import ast
 
 # CONSTANTS ==========
 BASELINK = "https://www.vlr.gg/event/agents/"
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 # FUNCTIONS ==========
@@ -87,7 +89,8 @@ def parse_usage_table(table):
     agent_usage_pct_df = pd.DataFrame(agent_pct_usage_data, index=current_maps)
 
     # Write to JSON
-    agent_usage_pct_df.to_json("resources/agent_usage_pct.json", orient="index", indent=4)
+    filepath = BASE_DIR / "resources" / "agent_usage_pct.json"
+    agent_usage_pct_df.to_json(filepath, orient="index", indent=4)
 
 # Scrapes agent pick data per map and writes to separate JSON files
 def parse_map_tables(tables):
@@ -136,12 +139,14 @@ def parse_map_tables(tables):
         agent_comps_df = pd.DataFrame(agent_comp_picks)
 
         # Write to JSON
-        json_filepath = "resources/" + current_map + ".json"
+        json_filename = current_map + ".json"
+        json_filepath = BASE_DIR / "resources" / json_filename
         agent_comps_df.to_json(json_filepath, orient="records", indent=4)
 
 # Scrape and process vlr tables into JSON files
 def process_tables_from_vlr(yr: int, tour_code: str):
-    with open("resources/tour_code.json", "r+") as f:
+    path = BASE_DIR / "resources" / "tour_code.json"
+    with open(path, "r+") as f:
         # Getting the url
         tour_codes = json.load(f)
         vlr_code = tour_codes[str(yr)][tour_code]

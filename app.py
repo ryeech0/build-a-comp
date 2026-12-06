@@ -50,6 +50,8 @@ def remove_agent_from_comp(agent: str):
     print(agent)
     if agent in session["agents_selected"]:
         session["agents_selected"].remove(agent)
+        agent_suggestions = dpp.get_suggestions(session["agents_selected"], session["map"])
+        emit("agents_suggestions_sent", agent_suggestions)
     print(session["agents_selected"])
 
 @socketio.on("build_map_selected")

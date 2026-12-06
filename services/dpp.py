@@ -78,7 +78,6 @@ def get_agent_archetypes(agent):
     data = read_agents_data_from_json()
     return data[agent]["archetype"]
 
-# Calculate winrate of an agent on a specific map
 def calculate_agent_winrate(agent: str, map: str):
     # Get shrunken df for the agent on the map specifically
     df = read_map_df(map)
@@ -163,11 +162,7 @@ def create_all_agents_pickrate_winrate_dict(map: str):
     return res_dict
 
 
-
-# MORE FUNCTIONS
-def calculate_comp_compatibility_score(agents: list):
-    pass
-
+# BUILD PAGE FUNCTIONS ==========
 def filter_comps_with_agents(df: pd.DataFrame, chosen: list, results_matter=False) -> pd.DataFrame:
     # Keep only comps (rows) that contain EVERY chosen agent
     mask = pd.Series(True, index=df.index)
@@ -195,65 +190,72 @@ def count_co_picks(chosen_df: pd.DataFrame, chosen: list, agents_list: list) -> 
             counts[agent] = 0
     return counts
 
-def calculate_next_likely_agents(chosen, map: str, results_matter=False):
-    # Accepts a single agent (str) or a list of agents already in the comp
-    if isinstance(chosen, str):
-        chosen = [chosen]
-    df = read_map_df(map)
-    chosen_df = filter_comps_with_agents(df, chosen, results_matter)
-    return count_co_picks(chosen_df, chosen, get_agents_list())
+def calculate_agents_pickrates_given_current_comp(current_comp: list, map: str, results_matter=False):
+    map_df = read_map_df(map)
+    chosen_df = filter_comps_with_agents(map_df, current_comp, results_matter)
+    total_comps = len(chosen_df)
+    agent_picks_dict = count_co_picks(chosen_df, current_comp, agents_list=get_agents_list())
+    cond_agent_pickrates_dict = {}
+    if total_comps == 0:
+        return cond_agent_pickrates_dict
+    for agent, count in agent_picks_dict.items():
+        cond_agent_pickrates_dict[agent] = count / total_comps
+    return cond_agent_pickrates_dict
+
+def calculate_map_pickrate_of_current_comp(current_comp: list, map: str, results_matter=False):
+    map_df = read_map_df(map)
+    chosen_df = filter_comps_with_agents(map_df, current_comp, results_matter)
+    return len(chosen_df) / len(map_df)
+
+def fix_agents_pickrates_given_current_comp(agents_pickrates: dict, current_comp_map_pickrate: float):
+    if agents_pickrates:
+        for agent, pickrate in agents_pickrates.items():
+            agents_pickrates[agent] = pickrate / current_comp_map_pickrate
+        return agents_pickrates
+    return None
+
+def get_highest_pickrate_agents(map: str, n: int, data: dict):
+    pickrates_dict = data
+    most_picked_tupL = heapq.nlargest(n, pickrates_dict.items(), key=lambda item: item[1])
+    most_picked_agents_data = {agent_tup[0]: get_agent_archetypes(agent_tup[0]) for agent_tup in most_picked_tupL}
+    return most_picked_agents_data
 
 def get_suggestions(comp: list, map: str, n: int = 4, results_matter=False) -> dict:
+    # Use top 4 picked agents if there are no agents selected currently
     if len(comp) == 0:
-        pickrates_dict = get_map_pickrates(map)
-        most_picked_tupL = heapq.nlargest(4, pickrates_dict.items(), key=lambda item: item[1])
-        most_picked_agents_data = {agent_tup[0]: get_agent_archetypes(agent_tup[0]) for agent_tup in most_picked_tupL}
-        return most_picked_agents_data
-    
-    comp = [agent for agent in comp if agent]
-    if not comp or len(comp) >= 5:
-        return {}
-
-    agents_data = read_agents_data_from_json()
-    agents_list = list(agents_data.keys())
-    df = read_map_df(map)
-
-    # Back off from the full comp toward just the latest pick until enough samples exist
-    counts = None
-    for start in range(len(comp)):
-        subset = comp[start:]
-        chosen_df = filter_comps_with_agents(df, subset, results_matter)
-        if len(chosen_df) >= MIN_SAMPLES or start == len(comp) - 1:
-            counts = count_co_picks(chosen_df, comp, agents_list) # exclude the WHOLE comp
-            break
-
-    pickrates = get_map_pickrates(map)
-    ranked = sorted(
-        counts.keys(),
-        key=lambda agent: (counts[agent], pickrates.get(agent, 0.0)),
-        reverse=True
-    )
-
-    return {agent: agents_data[agent]["archetype"] for agent in ranked[:n]}
+        return get_highest_pickrate_agents(map, 4, get_map_pickrates(map))
+    else:
+        other_agents_pickrates_data = fix_agents_pickrates_given_current_comp(
+            calculate_agents_pickrates_given_current_comp(comp, map, results_matter),
+            calculate_map_pickrate_of_current_comp(comp, map, results_matter)
+        )
+        print(other_agents_pickrates_data)
+        top_4_data = get_highest_pickrate_agents(map, 4, other_agents_pickrates_data)
+        return top_4_data
 
 def get_first_four_suggestions(last_chosen: str, map: str):
     # Kept for backward compatibility; prefer get_suggestions(comp, map)
     return get_suggestions([last_chosen], map, n=4)
 
-# Simple comp generation by raw statistics
-def generate_comp(df: pd.DataFrame, map: str):
-    map_col = df[map]
-    top_5_agents = map_col.nlargest(5).index.to_list()
-    print(top_5_agents)
+def get_role_coverage(agents_selected: list[str]):
+    pass
+
+def calculate_comp_compatibility_score(agents: list):
+    pass
 
 
 # FOR TESTING ONLY ==========
 def main():
     # print(calculate_all_agents_non_mirror_winrates("summit"))
     # print(calculate_all_agents_winrates("summit"))
-    print(calculate_next_likely_agents("yoru", "abyss"))
-    print(calculate_next_likely_agents("viper", "corrode"))
-    print(calculate_next_likely_agents("viper", "corrode", results_matter=True))
+    # print(calculate_next_likely_agents("yoru", "abyss"))
+    # print(calculate_next_likely_agents("viper", "corrode"))
+    # print(calculate_next_likely_agents("viper", "corrode", results_matter=True))
+    print(get_suggestions(["yoru", "waylay"], "abyss"))
+    print("======")
+    print(get_suggestions(["cypher"], "lotus"))
+    print("======")
+    print(get_suggestions([], "sunset"))
 
 if __name__ == "__main__":
     main()

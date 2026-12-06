@@ -56,10 +56,34 @@
                     </div>
                 </div>
 
-                <!-- Win rate percentage below the composition -->
-                <div class="border border-secondary rounded-3 bg-white bg-opacity-10 px-3 py-2 text-center" id="comp-winrate">
-                    <div class="text-white-50 small text-uppercase mb-1">Composition Win Rate</div>
-                    <div class="fs-2 fw-bold" id="comp-winrate-value">--%</div>
+                <!-- Composition statistics below the composition -->
+                <div class="border border-secondary rounded-3 bg-white bg-opacity-10 p-3 text-center" id="comp-stats">
+                    <div class="row row-cols-1 row-cols-md-2 g-3">
+                        <div class="col" id="comp-winrate">
+                            <div class="h-100 border border-secondary border-opacity-50 rounded-3 bg-black bg-opacity-25 px-3 py-2">
+                                <div class="text-white-50 small text-uppercase mb-1">Composition Win Rate</div>
+                                <div class="fs-4 fw-bold" id="comp-winrate-value">--%</div>
+                            </div>
+                        </div>
+                        <div class="col" id="comp-role-coverage">
+                            <div class="h-100 border border-secondary border-opacity-50 rounded-3 bg-black bg-opacity-25 px-3 py-2">
+                                <div class="text-white-50 small text-uppercase mb-1">Composition Role Coverage</div>
+                                <div class="fs-4 fw-bold" id="comp-role-coverage-value">--</div>
+                            </div>
+                        </div>
+                        <div class="col" id="comp-archetype">
+                            <div class="h-100 border border-secondary border-opacity-50 rounded-3 bg-black bg-opacity-25 px-3 py-2">
+                                <div class="text-white-50 small text-uppercase mb-1">Composition Archetype</div>
+                                <div class="fs-4 fw-bold" id="comp-archetype-value">--</div>
+                            </div>
+                        </div>
+                        <div class="col" id="comp-cohesion">
+                            <div class="h-100 border border-secondary border-opacity-50 rounded-3 bg-black bg-opacity-25 px-3 py-2">
+                                <div class="text-white-50 small text-uppercase mb-1">Composition Cohesion</div>
+                                <div class="fs-4 fw-bold" id="comp-cohesion-value">--</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
         </div>

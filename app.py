@@ -32,32 +32,32 @@ def init_build():
 @app.route("/compare")
 def init_compare():
     agents_dict = dpp.read_agents_data_from_json()
-    return render_template("compare.html", agents_dict=agents_dict)
+    return render_template("compare.html", agents_dict=agents_dict, current_comp=session["agents_selected"])
     
 
 # PAGE UPDATES ==========
 @socketio.on("agent_selected")
 def add_agent_to_comp(agent: str):
-    print(agent)
+    # print(agent)
     if agent not in session["agents_selected"]:
         session["agents_selected"].append(agent)
         agent_suggestions = dpp.get_suggestions(session["agents_selected"], session["map"])
         emit("agents_suggestions_sent", agent_suggestions)
-    print(session["agents_selected"])
+    # print(session["agents_selected"])
 
 @socketio.on("agent_removed")
 def remove_agent_from_comp(agent: str):
-    print(agent)
+    # print(agent)
     if agent in session["agents_selected"]:
         session["agents_selected"].remove(agent)
         agent_suggestions = dpp.get_suggestions(session["agents_selected"], session["map"])
         emit("agents_suggestions_sent", agent_suggestions)
-    print(session["agents_selected"])
+    # print(session["agents_selected"])
 
 @socketio.on("build_map_selected")
 def update_build_map(map_name: str):
     session["map"] = str(map_name).lower()
-    print(session["map"])
+    # print(session["map"])
     agent_suggestions = dpp.get_suggestions(session["agents_selected"], session["map"])
     socketio.emit("agents_suggestions_sent", agent_suggestions)
 

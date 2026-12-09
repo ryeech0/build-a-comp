@@ -41,8 +41,8 @@ def create_soup(url):
     response = requests.get(url)
     soup = BeautifulSoup(response.text, "html.parser")
     # For testing only
-    with open("page.html", "w", encoding="utf-8") as f:
-        f.write(str(soup))
+    # with open("page.html", "w", encoding="utf-8") as f:
+    #     f.write(str(soup))
     # End of testing block
     return soup
 

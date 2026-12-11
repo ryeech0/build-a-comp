@@ -79,7 +79,7 @@ function addAgent(agent) {
     updateSlotUI();
     renderSuggestions(currentSuggestions);
     agentModal().hide();
-    socket.emit("agent_selected", agent);
+    socket.emit("build_agent_selected", agent);
 }
 
 function removeAgent(idx) {
@@ -88,8 +88,9 @@ function removeAgent(idx) {
     comp.splice(idx, 1); // remove and shift remaining agents left
     comp.push(null);     // keep comp at 5 slots
     updateSlotUI();
+    clearCompStats();
     renderSuggestions(currentSuggestions);
-    socket.emit("agent_removed", agent);
+    socket.emit("build_agent_removed", agent);
 }
 
 CLASS_ORDER.forEach(function (cls) {
@@ -248,10 +249,11 @@ $("#buildMapMenu .dropdown-item").on("click", function (e) {
 
 $("#clear-comp-btn").on("click", function () {
     comp.forEach(function (agent) {
-        if (agent) socket.emit("agent_removed", agent);
+        if (agent) socket.emit("build_agent_removed", agent);
     });
     comp.fill(null);
     updateSlotUI();
+    clearCompStats();
     currentSuggestions = defaultSuggestions;
     renderSuggestions(currentSuggestions);
     showToast("Comp cleared.");
@@ -282,9 +284,41 @@ function showToast(msg) {
 }
 
 // --- Socket events ---
-socket.on("agents_suggestions_sent", function (data) {
+socket.on("build_agents_suggestions_sent", function (data) {
     currentSuggestions = data || {};
     renderSuggestions(currentSuggestions);
+});
+
+// --- Composition stats ---
+// Format a 0-1 fraction as a percentage string, or a placeholder if unavailable
+function formatPercent(value) {
+    const num = Number(value);
+    if (value === null || value === undefined || !isFinite(num)) return "--%";
+    return (num * 100).toFixed(1) + "%";
+}
+
+function renderCompStats(stats) {
+    stats = stats || {};
+    const classAnalysis = stats.class_analysis || {};
+    const archetypeAnalysis = stats.archetype_analysis || {};
+
+    $("#comp-winrate-value").text(formatPercent(stats.win_rate));
+    $("#comp-pickrate-value").text(formatPercent(stats.pick_rate));
+    $("#comp-class-coverage-value").text(formatPercent(classAnalysis.coverage));
+    $("#comp-archetype-coverage-value").text(formatPercent(archetypeAnalysis.coverage));
+}
+
+function clearCompStats() {
+    renderCompStats({});
+}
+
+socket.on("build_comp_stats_sent", function (data) {
+    // Ignore late stats if the comp is no longer full
+    if (firstEmptySlot() !== -1) {
+        clearCompStats();
+        return;
+    }
+    renderCompStats(data);
 });
 
 updateSlotUI();

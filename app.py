@@ -36,30 +36,34 @@ def init_compare():
     
 
 # PAGE UPDATES ==========
-@socketio.on("agent_selected")
+def emit_comp_stats():
+    # Send full comp stats to the requesting client; empty dict clears stale stats
+    comp = session["agents_selected"]
+    full_comp_stats = dpp.get_comp_stats(comp, session["map"]) if len(comp) == 5 else {}
+    emit("build_comp_stats_sent", full_comp_stats)
+
+@socketio.on("build_agent_selected")
 def add_agent_to_comp(agent: str):
-    # print(agent)
     if agent not in session["agents_selected"]:
         session["agents_selected"].append(agent)
         agent_suggestions = dpp.get_suggestions(session["agents_selected"], session["map"])
-        emit("agents_suggestions_sent", agent_suggestions)
-    # print(session["agents_selected"])
+        emit("build_agents_suggestions_sent", agent_suggestions)
+        emit_comp_stats()
 
-@socketio.on("agent_removed")
+@socketio.on("build_agent_removed")
 def remove_agent_from_comp(agent: str):
-    # print(agent)
     if agent in session["agents_selected"]:
         session["agents_selected"].remove(agent)
         agent_suggestions = dpp.get_suggestions(session["agents_selected"], session["map"])
-        emit("agents_suggestions_sent", agent_suggestions)
-    # print(session["agents_selected"])
+        emit("build_agents_suggestions_sent", agent_suggestions)
+        emit_comp_stats()
 
 @socketio.on("build_map_selected")
 def update_build_map(map_name: str):
     session["map"] = str(map_name).lower()
-    # print(session["map"])
     agent_suggestions = dpp.get_suggestions(session["agents_selected"], session["map"])
-    socketio.emit("agents_suggestions_sent", agent_suggestions)
+    socketio.emit("build_agents_suggestions_sent", agent_suggestions)
+    emit_comp_stats()
 
 @socketio.on("compare_map_selected")
 def update_stat_data(map: str):
